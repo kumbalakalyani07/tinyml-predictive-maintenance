@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { supabase } from './supabase';
 import type { Anomaly, Device, DeviceWithStats, SensorReading } from './types';
 
@@ -100,37 +100,6 @@ export function useAnomalies(resolved: boolean | 'all' = 'all') {
       const { data, error } = await query;
       if (error) throw error;
       return data;
-    },
-  });
-}
-
-export function useResolveAnomaly() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ id, resolved }: { id: string; resolved: boolean }) => {
-      const { error } = await supabase
-        .from('anomalies')
-        .update({ resolved, resolved_at: resolved ? new Date().toISOString() : null })
-        .eq('id', id);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['anomalies'] });
-      queryClient.invalidateQueries({ queryKey: ['devices-with-stats'] });
-    },
-  });
-}
-
-export function useDismissAnomaly() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await supabase.from('anomalies').delete().eq('id', id);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['anomalies'] });
-      queryClient.invalidateQueries({ queryKey: ['devices-with-stats'] });
     },
   });
 }

@@ -23,7 +23,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { useAnomalies, useDevicesWithStats, useLatestReading, useReadings, useResolveAnomaly } from '@/lib/api';
+import { useAnomalies, useDevicesWithStats, useLatestReading, useReadings } from '@/lib/api';
 import { Badge, severityMeta, stateMeta, statusMeta } from '@/components/badges';
 import { READING_WINDOW_MS } from '@/lib/api';
 import type { SensorReading } from '@/lib/types';
@@ -76,7 +76,6 @@ export default function Dashboard() {
   const { data: focusHistory } = useReadings(focusDeviceId, 24);
   const { data: recentAnomalies, isLoading: anomaliesLoading } = useAnomalies(false);
   const { data: allAnomalies } = useAnomalies('all');
-  const resolveAnomaly = useResolveAnomaly();
 
   const spectrum = useMemo(() => buildSpectrum(latest ?? undefined), [latest]);
 
@@ -219,13 +218,6 @@ export default function Dashboard() {
                       </p>
                     </div>
                     <Badge cls={severityMeta[a.severity].cls}>{a.severity}</Badge>
-                    <button
-                      onClick={() => resolveAnomaly.mutate({ id: a.id, resolved: true })}
-                      disabled={resolveAnomaly.isPending}
-                      className="rounded-md bg-emerald-500/10 px-2.5 py-1 font-mono text-[10px] text-emerald-400 ring-1 ring-emerald-500/30 transition hover:bg-emerald-500/20 disabled:opacity-50"
-                    >
-                      RESOLVE
-                    </button>
                   </li>
                 );
               })}

@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Check, RotateCcw, ShieldAlert, ShieldCheck, Trash2 } from 'lucide-react';
-import { useAnomalies, useDevicesWithStats, useDismissAnomaly, useResolveAnomaly } from '@/lib/api';
+import { ShieldAlert, ShieldCheck } from 'lucide-react';
+import { useAnomalies, useDevicesWithStats } from '@/lib/api';
 import { Badge, severityMeta, stateMeta } from '@/components/badges';
 
 function timeAgo(iso: string) {
@@ -15,8 +15,6 @@ export default function Anomalies() {
   const [tab, setTab] = useState<'open' | 'resolved' | 'all'>('open');
   const { data: devices } = useDevicesWithStats();
   const { data: anomalies, isLoading, isError } = useAnomalies(tab === 'open' ? false : tab === 'resolved' ? true : 'all');
-  const resolveAnomaly = useResolveAnomaly();
-  const dismissAnomaly = useDismissAnomaly();
 
   const tabs = [
     { key: 'open' as const, label: 'Open', icon: ShieldAlert },
@@ -29,7 +27,7 @@ export default function Anomalies() {
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-bold text-white">Anomaly Events</h1>
-          <p className="mt-1 font-mono text-xs text-slate-500">Fault detections from the TinyML edge classifier</p>
+          <p className="mt-1 font-mono text-xs text-slate-500">Read-only fault detections from the TinyML edge classifier</p>
         </div>
         <div className="flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-900/70 p-1">
           {tabs.map(({ key, label, icon: Icon }) => (
@@ -103,32 +101,6 @@ export default function Anomalies() {
                     <p className="font-mono text-[10px] uppercase tracking-wider text-slate-500">Score</p>
                     <p className="font-mono text-xs text-slate-200">{a.score.toFixed(2)}</p>
                   </div>
-                  {a.resolved ? (
-                    <button
-                      onClick={() => resolveAnomaly.mutate({ id: a.id, resolved: false })}
-                      disabled={resolveAnomaly.isPending}
-                      title="Reopen"
-                      className="flex items-center gap-1.5 rounded-md border border-slate-700 px-2.5 py-1.5 font-mono text-[10px] text-slate-400 transition hover:border-slate-500 hover:text-slate-200 disabled:opacity-50"
-                    >
-                      <RotateCcw className="h-3 w-3" /> REOPEN
-                    </button>
-                  ) : (
-                    <button
-                      onClick={() => resolveAnomaly.mutate({ id: a.id, resolved: true })}
-                      disabled={resolveAnomaly.isPending}
-                      className="flex items-center gap-1.5 rounded-md bg-emerald-500/15 px-2.5 py-1.5 font-mono text-[10px] text-emerald-300 ring-1 ring-emerald-500/40 transition hover:bg-emerald-500/25 disabled:opacity-50"
-                    >
-                      <Check className="h-3 w-3" /> RESOLVE
-                    </button>
-                  )}
-                  <button
-                    onClick={() => dismissAnomaly.mutate(a.id)}
-                    disabled={dismissAnomaly.isPending}
-                    title="Delete event"
-                    className="rounded-md p-1.5 text-slate-500 transition hover:bg-red-500/10 hover:text-red-400 disabled:opacity-50"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
                 </div>
               </div>
             );
